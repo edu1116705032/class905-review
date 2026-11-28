@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>东莞 62 所普高 · 905 班期中复盘</title>
+<meta name="description" content="东莞市 62 所普通高中：2025/2026 录取分数线、招生计划、学费、地址，可按分数推算能上哪所。">
+<link rel="stylesheet" href="assets/schools/schools.css">
+</head>
+<body>
+
+<header class="hd">
+  <a class="back" id="backBtn" href="index.html" title="返回期中复盘" aria-label="返回期中复盘">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"></path></svg>
+    <span class="bk-full">返回复盘</span>
+    <span class="bk-mini">返回</span>
+  </a>
+  <a class="brand" href="index.html" style="text-decoration:none;color:inherit"><b>905</b><span>东莞高中</span></a>
+
+  <nav class="tabs" id="tabs" aria-label="办学性质">
+    <button type="button" data-t="all" aria-pressed="true">全部</button>
+    <button type="button" data-t="公办" aria-pressed="false">公办</button>
+    <button type="button" data-t="民办" aria-pressed="false">民办</button>
+    <i></i>
+  </nav>
+
+  <div class="grow"></div>
+
+  <label class="search">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+    <input id="q" type="search" placeholder="搜学校 / 镇街" autocomplete="off">
+  </label>
+  <button class="btn" id="offBtn" type="button" aria-pressed="false" title="只显示有官方来源的生活信息">只看官方</button>
+  <button class="btn" id="filterBtn" type="button">筛选</button>
+</header>
+
+<section class="hero">
+  <h1>62 所普高，<br><em>一张卷子的全部选项</em></h1>
+  <p>2026 年东莞全市普高招生计划 6.29 万人，比去年多 7557 个学位；优质高中从<span style="white-space:nowrap">「十一大校」</span>扩到<span style="white-space:nowrap">「十六大校」</span>。<br>
+     分数线取自东莞市教育局官方附件，不是新闻转述。</p>
+  <div class="stats" id="stats"></div>
+</section>
+
+<section class="calcwrap">
+  <div class="sep">先看看你在哪一档</div>
+  <div id="dg-calc"></div>
+</section>
+
+<section class="tablewrap" id="tableSec">
+  <div class="sep">全部 62 所 · 点任意一行看详情</div>
+  <div class="tbar">
+    <div class="chips" id="areaChips"></div>
+    <div class="cnt" id="cnt"></div>
+  </div>
+  <div class="tw">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="width:56px">梯度</th>
+          <th>学校</th>
+          <th style="width:66px">性质</th>
+          <th style="width:96px">镇街</th>
+          <th class="num" style="width:74px">2025</th>
+          <th class="num" style="width:74px">2026</th>
+          <th style="width:78px">趋势</th>
+          <th class="num" style="width:78px">招生计划</th>
+          <th class="num" style="width:92px">学费/学期</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="caveat">
+  <h3>这张表有几处口径差异，我没有替你合并</h3>
+  <div class="notes">
+    <div class="note"><b>大朗中学没有普高线</b>它的高中部 2022 年已独立为第十三高级中学（大朗镇美景中路 313 号），2025、2026 两份官方名单里都查不到大朗中学的高中招生。</div>
+    <div class="note"><b>清溪中学 2026 年未出现</b>2025 年有户籍 647 / 随迁 671，2026 年公办名单里整所消失。是停招、合并还是改名尚未查实，页面按「2026 无数据」处理。</div>
+    <div class="note"><b>民办分公费 / 自费两条线</b>差距极大——光明中学 2026 公费 754、自费 608。表里默认显示<strong>公费线</strong>，自费线在详情里。</div>
+    <div class="note"><b>走读线单独存</b>东莞外国语 2025 走读 542 分，比户籍线低 151 分。这是志愿博弈的极端值，混进主表会让整张表失真，只在详情里展示。</div>
+    <div class="note"><b>军训：早的 8 月中，晚的 9 月才开</b>2026 级最早是东莞高级中学 8 月 14 日开训，最晚是长安中学 9 月 18 日；<strong>厚街中学安排在第二学期</strong>，<strong>水乡未来学校暑假不军训</strong>。莞高官网明确写「军训不收费」，其余学校未见收费说明——遇到要交钱的，先问清楚是服装费还是军训费。</div>
+    <div class="note"><b>运动相机怎么看</b>多数学校不单列「运动相机」，而是归入<strong>相机</strong>或<strong>录像机</strong>管理。禁「录像机」的学校（东华、光正、十二中），按录像功能算大概率同禁；只写「禁相机」的（十二中返校指引），运动相机一并覆盖；明确「可带相机」的（松莞、松未、十一中）才有空间——但入学前最好书面确认一次。</div>
+    <div class="note"><b>外市 8 所不在主表</b>惠州 5 所、肇庆 2 所、韶关 1 所可在莞招生，性质不同，等折叠分区单独做。</div>
+    <div class="note"><b>名字后面带校区</b>东华两个校区、翰林两所学校（万江/洪梅）、嘉荣外国语与嘉荣综合高中，都是独立招生单位，不合并。</div>
+  </div>
+</section>
+
+<footer>
+  数据来源：东莞市教育局《2025 年高中阶段学校录取分数线（第一批）》《东莞市 2026 年公办/民办普通高中录取分数线》《2026 年高中阶段学校招生计划》。<br>
+  公办高中学费按东发改〔2019〕167 号三档（普通 965 / 市一级 1060 / 省一级 1150 元每学期）；民办收费取自各校 2026 年收费公示与招生简章。<br>
+  分数线均为第一志愿。2027 年招生计划与政策变化未计入推算结果，页面内容仅供定位参考，不构成录取承诺。
+</footer>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <div class="grp">
+    <h4>2026 分数线区间</h4>
+    <div class="chips">
+      <input class="btn" id="fmin" type="number" placeholder="最低" style="width:96px;text-align:center">
+      <span style="color:var(--dim);align-self:center">—</span>
+      <input class="btn" id="fmax" type="number" placeholder="最高" style="width:96px;text-align:center">
+    </div>
+  </div>
+  <div class="grp">
+    <h4>排序</h4>
+    <div class="chips" id="sortChips"></div>
+  </div>
+  <div class="acts">
+    <button class="btn" id="resetBtn" type="button">重置</button>
+    <button class="btn" id="doneBtn" type="button" style="background:var(--a1);border-color:var(--a1);color:#fff">看结果</button>
+  </div>
+</div>
+
+<div class="dt" id="dt">
+  <div class="dt-bg"></div>
+  <article class="dt-card" id="dtCard"></article>
+</div>
+
+<script src="assets/schools/schools.data.js"></script>
+<script src="assets/schools/calc.js"></script>
+<script src="assets/schools/schools.app.js"></script>
+<script>
+  /* 返回复盘：带回离开时所在的那一屏 */
+  (function () {
+    var back = document.getElementById('backBtn');
+    if (!back) return;
+    var from = '';
+    try { from = (new URLSearchParams(location.search).get('from') || '').trim(); } catch (e) {}
+    var ok = /^c\d+s\d+$/.test(from);
+    back.href = 'index.html' + (ok ? '#' + from : '');
+    if (!ok) {
+      back.title = '返回期中复盘';
+      back.addEventListener('click', function (ev) {
+        if (history.length > 1 && document.referrer.indexOf(location.host || 'index.html') > -1) {
+          ev.preventDefault();
+          history.back();
+        }
+      });
+    }
+  })();
+</script>
+</body>
+</html>

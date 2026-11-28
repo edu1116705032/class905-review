@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Ctext x='32' y='45' font-size='34' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23ff7a1a'%3E9%3C/text%3E%3C/svg%3E">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>905 · 五班 期中复盘</title>
+<style>
+  :root{
+    --bg:#0b1020; --card:#18213f; --fg:#f6f8ff; --muted:#9ba8cc;
+    --accent:#ff7a1a; --c5:#ff8a3d; --c7:#4da3ff; --line:rgba(255,255,255,.14);
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;}
+  body{display:flex;flex-direction:column;
+    padding:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);}
+
+  /* ---------- 顶部切换栏 ---------- */
+  #bar{flex:0 0 auto;height:46px;display:flex;align-items:center;gap:.4rem;
+    padding:0 .5rem;background:rgba(11,16,32,.96);border-bottom:1px solid var(--line);z-index:5;}
+  #bar .brand{font-weight:800;font-size:.82rem;letter-spacing:.06em;color:var(--accent);
+    padding-right:.35rem;white-space:nowrap;}
+  #tabs{display:flex;gap:.25rem;flex:1;min-width:0;}
+  #tabs button{flex:1 1 0;min-width:0;border:1px solid var(--line);background:transparent;color:var(--muted);
+    border-radius:999px;padding:.32rem .3rem;font:inherit;font-size:.76rem;line-height:1.1;
+    display:flex;align-items:center;justify-content:center;gap:.22rem;cursor:pointer;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .2s,color .2s,border-color .2s;}
+  #tabs button .n{font-weight:800;opacity:.7;}
+  #tabs button.on{background:var(--accent);border-color:transparent;color:#1a1206;font-weight:700;}
+  #tabs button.on .n{opacity:.85;}
+  #fs{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--muted);
+    border-radius:10px;padding:.3rem .5rem;font:inherit;font-size:.72rem;cursor:pointer;}
+
+  /* ---------- 内容区 ---------- */
+  #stage{position:relative;flex:1 1 auto;min-height:0;background:#000;}
+  #frame{width:100%;height:100%;border:0;display:block;background:#000;
+    opacity:0;transition:opacity .25s;}
+  #frame.ready{opacity:1;}
+  #loader{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);
+    font-size:.82rem;gap:.6rem;}
+  #loader .sp{width:26px;height:26px;border:2px solid var(--line);border-top-color:var(--accent);
+    border-radius:50%;animation:spin .9s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---------- 首屏选择 ---------- */
+  #gate{position:fixed;inset:0;z-index:20;background:radial-gradient(120% 120% at 50% 0%,#16204a 0%,#0b1020 60%);
+    display:flex;flex-direction:column;justify-content:center;gap:1rem;
+    padding:calc(var(--safe-t) + 1rem) calc(var(--safe-l) + 1.2rem) calc(var(--safe-b) + 1rem) calc(var(--safe-r) + 1.2rem);
+    transition:opacity .3s;}
+  #gate.hide{opacity:0;pointer-events:none;}
+  #gate h1{margin:0;font-size:clamp(1.1rem,4.6vw,1.6rem);letter-spacing:.02em;}
+  #gate h1 b{color:var(--accent);}
+  #gate p{margin:0;color:var(--muted);font-size:clamp(.74rem,3.1vw,.95rem);}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-top:.2rem;}
+  .cards button{position:relative;display:flex;flex-direction:column;gap:.3rem;text-align:left;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;color:var(--fg);
+    padding:.85rem .9rem;font:inherit;cursor:pointer;overflow:hidden;
+    transition:transform .18s cubic-bezier(.34,1.56,.64,1),border-color .2s,background .2s;}
+  .cards button:active{transform:scale(.96);}
+  .cards button .no{font-size:1.5rem;font-weight:800;line-height:1;color:var(--accent);opacity:.85;}
+  .cards button .t{font-size:clamp(.86rem,3.5vw,1.05rem);font-weight:700;line-height:1.25;}
+  .cards button .s{font-size:.68rem;color:var(--muted);line-height:1.35;min-width:0;}
+  .cards button::after{content:"";position:absolute;inset:auto 0 0 0;height:3px;background:var(--accent);opacity:.85;}
+  .cards button:nth-child(1)::after{background:var(--c5);}
+  .cards button:nth-child(2)::after{background:var(--c7);}
+  #gate .tip{color:var(--muted);font-size:.68rem;opacity:.75;}
+
+  /* ---------- 竖屏提示 ---------- */
+  #rotate{position:fixed;inset:0;z-index:30;display:none;place-items:center;
+    background:#0b1020;text-align:center;padding:2rem;}
+  #rotate .in{display:grid;gap:.9rem;justify-items:center;}
+  #rotate svg{width:74px;height:74px;color:var(--accent);animation:tilt 2.4s ease-in-out infinite;}
+  @keyframes tilt{0%,45%{transform:rotate(0)}70%,100%{transform:rotate(-90deg)}}
+  #rotate b{font-size:1.05rem;}
+  #rotate span{color:var(--muted);font-size:.8rem;line-height:1.6;max-width:16rem;}
+
+  @media (orientation:portrait){
+    #rotate{display:grid;}
+  }
+  /* 竖屏首次进来时，先让选择界面可用；选了内容再提示横屏 */
+  @media (orientation:portrait){
+    body.gated #rotate{display:none;}
+  }
+  /* 窄高屏下把三个按钮改成一行一张卡 */
+  @media (max-width:520px) and (orientation:portrait){
+    .cards{grid-template-columns:1fr;}
+    .cards button{flex-direction:row;align-items:center;gap:.7rem;padding:.7rem .9rem;}
+    .cards button .no{font-size:1.2rem;}
+  }
+</style>
+</head>
+<body class="gated">
+
+<header id="bar">
+  <span class="brand">905</span>
+  <nav id="tabs">
+    <button data-k="a"><span class="n">1</span>针对七班</button>
+    <button data-k="b"><span class="n">2</span>905 期中</button>
+    <button data-k="c"><span class="n">3</span>学情 PPT</button>
+  </nav>
+  <button id="fs" title="全屏横屏">全屏</button>
+</header>
+
+<main id="stage">
+  <div id="loader"><div class="sp"></div><span>正在打开…</span></div>
+  <iframe id="frame" title="内容" allow="fullscreen; autoplay" allowfullscreen></iframe>
+</main>
+
+<div id="gate">
+  <h1><b>905</b> · 五班 期中复盘</h1>
+  <p>点一个进去看，进去以后随时用顶部三个按钮切换。</p>
+  <div class="cards">
+    <button data-k="a">
+      <span class="no">01</span>
+      <span class="t">针对七班 · 针对训练</span>
+      <span class="s">37 页 · 10 种语言</span>
+    </button>
+    <button data-k="b">
+      <span class="no">02</span>
+      <span class="t">905 班期中复盘</span>
+      <span class="s">14 页 · 含分数线</span>
+    </button>
+    <button data-k="c">
+      <span class="no">03</span>
+      <span class="t">学情复盘 PPT</span>
+      <span class="s">39 页 · 原版排版</span>
+    </button>
+  </div>
+  <div class="tip">建议横屏观看 · 点右下角“全屏”可以锁横屏</div>
+</div>
+
+<div id="rotate">
+  <div class="in">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+      <rect x="7" y="2.5" width="10" height="19" rx="2"></rect>
+      <path d="M10.5 5.5h3"></path>
+      <path d="M4 12a8 8 0 0 0 2.4 5.7M20 12a8 8 0 0 1-2.4 5.7"></path>
+      <path d="M4.6 8.2 4 12l3.6-.8M19.4 8.2 20 12l-3.6-.8"></path>
+    </svg>
+    <b>请把手机横过来</b>
+    <span>这些内容是按 16:9 横屏做的，横过来才看得全。</span>
+  </div>
+</div>
+
+<script>
+(function () {
+  var SRC = { a: 'a/index.html', b: 'b/index.html', c: 'c/index.html' };
+  var NAME = { a: '针对七班', b: '905 期中', c: '学情 PPT' };
+  var frame = document.getElementById('frame');
+  var loader = document.getElementById('loader');
+  var gate = document.getElementById('gate');
+  var tabs = [].slice.call(document.querySelectorAll('#tabs button'));
+  var cur = null;
+
+  function setTab(k, push) {
+    if (!SRC[k]) k = 'a';
+    if (k === cur) { hideGate(); return; }
+    cur = k;
+    tabs.forEach(function (b) { b.classList.toggle('on', b.dataset.k === k); });
+    if (push !== false) history.replaceState(null, '', '#' + k);
+    document.title = NAME[k] + ' · 905 期中复盘';
+    frame.classList.remove('ready');
+    loader.style.display = 'grid';
+    frame.src = SRC[k];
+    hideGate();
+  }
+
+  frame.addEventListener('load', function () {
+    if (!frame.getAttribute('src')) return;
+    loader.style.display = 'none';
+    frame.classList.add('ready');
+  });
+
+  function hideGate() {
+    gate.classList.add('hide');
+    document.body.classList.remove('gated');
+  }
+  function openGate() {
+    gate.classList.remove('hide');
+    document.body.classList.add('gated');
+  }
+
+  /* 横屏 + 全屏（必须在用户手势里调用） */
+  function landscape() {
+    var el = document.documentElement;
+    try { if (!document.fullscreenElement) { var p = el.requestFullscreen && el.requestFullscreen(); if (p && p.catch) p.catch(function(){}); } } catch (e) {}
+    try { if (screen.orientation && screen.orientation.lock) { var q = screen.orientation.lock('landscape'); if (q && q.catch) q.catch(function(){}); } } catch (e) {}
+  }
+
+  gate.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-k]');
+    if (!b) return;
+    setTab(b.dataset.k);
+    landscape();
+  });
+  tabs.forEach(function (b) {
+    b.addEventListener('click', function () { setTab(b.dataset.k); });
+  });
+  document.getElementById('fs').addEventListener('click', function () {
+    if (document.fullscreenElement) {
+      try { screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {}
+      document.exitFullscreen && document.exitFullscreen();
+    } else landscape();
+  });
+
+  /* 键盘（电脑上预览也顺手） */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '1') setTab('a');
+    if (e.key === '2') setTab('b');
+    if (e.key === '3') setTab('c');
+    if (e.key === 'Escape') openGate();
+  });
+
+  /* 带 hash 就直接打开，否则先给三个按钮 */
+  var h = (location.hash || '').replace('#', '');
+  if (SRC[h]) { cur = null; setTab(h); }
+})();
+</script>
+</body>
+</html>
