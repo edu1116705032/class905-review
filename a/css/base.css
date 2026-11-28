@@ -23,13 +23,13 @@ html[data-theme="keynote"] {
   --font: var(--font-sans); --title-weight: 700;
 }
 html[data-theme="pop"] {
-  --bg: #fff3d1; --bg2: #ffe9a8; --fg: #1d1b2e; --muted: #5d5a70;
+  --bg: #ffffff; --bg2: #ffffff; --fg: #1d1b2e; --muted: #5d5a70;
   --accent: #ff4f9a; --accent-fg: #fff;
   --c5: #ff6b1a; --c7: #2f7bff; --up: #ff2e63; --down: #00b894;
   --card: #ffffff; --card-fg: #1d1b2e; --line: #1d1b2e;
   --hl: #ff4f9a; --hl-bg: rgba(255, 79, 154, .16);
   --egg-bg: #fff8b8; --egg-fg: #1d1b2e; --egg-line: #1d1b2e;
-  --tab-bg: rgba(29, 27, 46, .08); --pill: #1d1b2e; --pill-fg: #fff3d1;
+  --tab-bg: rgba(29, 27, 46, .08); --pill: #1d1b2e; --pill-fg: #ffffff;
   --radius: 20px; --radius-s: 12px; --outline: 3px solid #1d1b2e; --shadow: 6px 6px 0 #1d1b2e;
   --font: var(--font-sans); --title-weight: 900;
   background-image: radial-gradient(rgba(29, 27, 46, .09) 1.5px, transparent 1.5px);

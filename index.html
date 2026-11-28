@@ -41,8 +41,12 @@
     border-radius:10px;padding:.3rem .5rem;font:inherit;font-size:.72rem;cursor:pointer;}
 
   /* ---------- 内容区 ---------- */
-  #stage{position:relative;flex:1 1 auto;min-height:0;background:#000;}
-  #frame{width:100%;height:100%;border:0;display:block;background:#000;
+  #stage{position:relative;flex:1 1 auto;min-height:0;background:#000;overflow:hidden;}
+  /* 内嵌网页永远按 1280x720 排版，再整体等比缩放到屏幕里：整页都能看见
+     （用绝对定位居中，不能用 grid——内容比容器大时 grid 的 center 会退化成左上对齐） */
+  #wrap{position:absolute;left:50%;top:50%;width:1280px;height:720px;
+    margin:-360px 0 0 -640px;transform-origin:center center;}
+  #frame{width:1280px;height:720px;border:0;display:block;background:#000;
     opacity:0;transition:opacity .25s;}
   #frame.ready{opacity:1;}
   #loader{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);
@@ -91,6 +95,10 @@
     body.gated #rotate{display:none;}
   }
   /* 窄高屏下把三个按钮改成一行一张卡 */
+  @media (max-width:620px){
+    #bar .brand{display:none;}
+    #tabs button{font-size:.72rem;}
+  }
   @media (max-width:520px) and (orientation:portrait){
     .cards{grid-template-columns:1fr;}
     .cards button{flex-direction:row;align-items:center;gap:.7rem;padding:.7rem .9rem;}
@@ -112,7 +120,7 @@
 
 <main id="stage">
   <div id="loader"><div class="sp"></div><span>正在打开…</span></div>
-  <iframe id="frame" title="内容" allow="fullscreen; autoplay" allowfullscreen></iframe>
+  <div id="wrap"><iframe id="frame" title="内容" allow="fullscreen; autoplay" allowfullscreen></iframe></div>
 </main>
 
 <div id="gate">
@@ -156,6 +164,8 @@
   var SRC = { a: 'a/index.html', b: 'b/index.html', c: 'c/index.html' };
   var NAME = { a: '针对七班', b: '905 期中', c: '学情 PPT' };
   var frame = document.getElementById('frame');
+  var wrap = document.getElementById('wrap');
+  var stage = document.getElementById('stage');
   var loader = document.getElementById('loader');
   var gate = document.getElementById('gate');
   var tabs = [].slice.call(document.querySelectorAll('#tabs button'));
@@ -179,6 +189,17 @@
     loader.style.display = 'none';
     frame.classList.add('ready');
   });
+
+  /* 1280x720 画布等比缩放到可用区域，左右/上下留黑边 */
+  function fit() {
+    var r = stage.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var s = Math.min(r.width / 1280, r.height / 720);
+    wrap.style.transform = 'scale(' + s.toFixed(4) + ')';
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function () { setTimeout(fit, 120); });
+  fit();
 
   function hideGate() {
     gate.classList.add('hide');
