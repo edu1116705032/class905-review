@@ -1,0 +1,5 @@
+# 编辑器/预览产生的临时目录，不参与发布
+.workbuddy/
+*.genie
+.DS_Store
+Thumbs.db

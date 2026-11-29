@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Ctext x='32' y='45' font-size='34' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23ff7a1a'%3E9%3C/text%3E%3C/svg%3E">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>学情复盘 · 幻灯片</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;}
+  #stage{position:fixed;inset:0;padding:0 0 14px;}
+  #stage img{width:100%;height:100%;object-fit:contain;object-position:center;display:block;
+    -webkit-user-select:none;user-select:none;-webkit-user-drag:none;}
+  .zone{position:absolute;top:0;bottom:0;width:34%;z-index:2;}
+  .zone.l{left:0;} .zone.r{right:0;}
+  .navbtn{position:absolute;top:50%;transform:translateY(-50%);z-index:3;
+    width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
+    color:rgba(255,255,255,.8);font-size:16px;transition:opacity .3s;}
+  .navbtn.l{left:10px;} .navbtn.r{right:10px;}
+  .navbtn[disabled]{opacity:.15;}
+  #hud{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;flex-direction:column;gap:4px;
+    padding:0 .0rem calc(.35rem + env(safe-area-inset-bottom,0px));
+    color:#fff;font-size:.7rem;letter-spacing:.04em;
+    transition:opacity .35s;opacity:1;}
+  #hud .count{position:absolute;right:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
+    padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.45);
+    font-variant-numeric:tabular-nums;font-size:.66rem;backdrop-filter:blur(4px);}
+  #hud .rail{margin:0 12px 2px;height:2px;background:rgba(255,255,255,.16);border-radius:999px;overflow:hidden;}
+  #hud .fill{height:100%;width:0;background:#ff7a1a;border-radius:999px;transition:width .25s;}
+  body.idle #hud{opacity:.12;}
+  @media (pointer: coarse){ .navbtn{display:none;} }
+  @media (orientation:portrait){
+    #rotate{display:grid;}
+  }
+  #rotate{position:fixed;inset:0;z-index:9;display:none;place-items:center;background:#000;color:#fff;text-align:center;padding:2rem;}
+  #rotate .in{display:grid;gap:.8rem;justify-items:center;}
+  #rotate svg{width:64px;height:64px;color:#ff7a1a;animation:tilt 2.4s ease-in-out infinite;}
+  @keyframes tilt{0%,45%{transform:rotate(0)}70%,100%{transform:rotate(-90deg)}}
+  #rotate span{color:#9ba8cc;font-size:.8rem;}
+</style>
+</head>
+<body>
+<div id="stage">
+  <img id="shot" alt="幻灯片" decoding="async">
+  <div class="zone l" id="zl"></div>
+  <div class="zone r" id="zr"></div>
+  <div class="navbtn l" id="prev">&#9664;</div>
+  <div class="navbtn r" id="next">&#9654;</div>
+  <div id="hud">
+    <span class="count" id="count">1 / 39</span>
+    <div class="rail"><div class="fill" id="fill"></div></div>
+  </div>
+</div>
+<div id="rotate"><div class="in">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+    <rect x="7" y="2.5" width="10" height="19" rx="2"></rect>
+    <path d="M4 12a8 8 0 0 0 2.4 5.7M20 12a8 8 0 0 1-2.4 5.7"></path>
+    <path d="M4.6 8.2 4 12l3.6-.8M19.4 8.2 20 12l-3.6-.8"></path>
+  </svg>
+  <span>请把手机横过来</span>
+</div></div>
+<script>
+(function(){
+  var N = 39;
+  var i = 0, img = document.getElementById('shot');
+  var count = document.getElementById('count'), fill = document.getElementById('fill');
+  var prev = document.getElementById('prev'), next = document.getElementById('next');
+  function src(k){ return 's' + String(k + 1).padStart(2, '0') + '.jpg'; }
+  function show(k){
+    i = Math.max(0, Math.min(N - 1, k));
+    img.src = src(i);
+    count.textContent = (i + 1) + ' / ' + N;
+    fill.style.width = ((i + 1) / N * 100) + '%';
+    prev.disabled = i === 0; next.disabled = i === N - 1;
+    if (i + 1 < N) { var a = new Image(); a.src = src(i + 1); }
+    if (i > 0) { var b = new Image(); b.src = src(i - 1); }
+  }
+  function go(d){ show(i + d); }
+  document.getElementById('zl').addEventListener('click', function(){ go(-1); });
+  document.getElementById('zr').addEventListener('click', function(){ go(1); });
+  prev.addEventListener('click', function(e){ e.stopPropagation(); go(-1); });
+  next.addEventListener('click', function(e){ e.stopPropagation(); go(1); });
+  document.addEventListener('keydown', function(e){
+    if (['ArrowRight','PageDown',' '].indexOf(e.key) >= 0) { e.preventDefault(); go(1); }
+    if (['ArrowLeft','PageUp'].indexOf(e.key) >= 0) { e.preventDefault(); go(-1); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(N - 1);
+  });
+  /* 横向滑动 */
+  var x0 = null, y0 = null;
+  document.addEventListener('touchstart', function(e){
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+  }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4) go(dx < 0 ? 1 : -1);
+    x0 = null;
+  }, {passive:true});
+  /* 空闲 2.6 秒后把页码淡出，别压住幻灯片 */
+  var idleT = null;
+  function wake(){
+    document.body.classList.remove('idle');
+    clearTimeout(idleT);
+    idleT = setTimeout(function(){ document.body.classList.add('idle'); }, 2600);
+  }
+  ['touchstart','mousemove','keydown','click'].forEach(function(ev){
+    document.addEventListener(ev, wake, {passive:true});
+  });
+  wake();
+
+  /* 读 hash 页码：#12 */
+  var m = /^#(\d+)$/.exec(location.hash);
+  show(m ? Math.max(0, Math.min(N - 1, parseInt(m[1], 10) - 1)) : 0);
+  window.SLIDES = { show: show, count: N };
+})();
+</script>
+</body>
+</html>

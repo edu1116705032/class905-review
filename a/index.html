@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="keynote">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>针对七班 · 针对训练</title>
+<meta name="description" content="五班出品：一份网页版班级复盘。10 种语言、3 种风格、40 分钟。">
+<meta property="og:title" content="针对七班 · 针对《针对五班的 17 个领先点》· 针对训练">
+<meta property="og:description" content="一份网页版班级复盘：把 1.5 分拆到每一科，找到五班的弱点。">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Ctext x='32' y='45' font-size='38' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23ff7a1a'%3E5%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/scenes.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand" id="brand">五班</div>
+    <nav id="nav" data-no-advance aria-label="chapters"></nav>
+  </header>
+
+  <main id="stage" aria-live="polite"></main>
+
+  <aside id="notes" data-no-advance hidden>
+    <div class="notes-head"><span id="notes-title"></span><span class="notes-hint">按 N 关闭</span></div>
+    <div id="notes-body"></div>
+  </aside>
+
+  <footer id="bar" data-no-advance>
+    <button class="btn" id="btn-prev" title="上一页（← / PageUp）">&#9664;</button>
+    <div class="track"><div class="fill" id="progress"></div></div>
+    <button class="btn" id="btn-next" title="下一页（→ / 空格 / PageDown / 点击屏幕）">&#9654;</button>
+    <span class="counter" id="counter">1 / 37</span>
+    <label class="ctl"><span data-ui="ui.lang">语言</span>
+      <select id="sel-lang"></select>
+    </label>
+    <label class="ctl"><span data-ui="ui.theme">风格</span>
+      <select id="sel-theme"></select>
+    </label>
+    <label class="ctl"><span data-ui="ui.speed">倍速</span>
+      <select id="sel-speed">
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="1.5">1.5×</option>
+        <option value="2">2×</option>
+        <option value="3">3×</option>
+      </select>
+    </label>
+    <span class="clock" id="clock" title="点击归零">00:00</span>
+    <button class="btn" id="btn-notes" title="演讲备注（N）" data-ui="ui.notes">备注</button>
+    <button class="btn" id="btn-full" title="全屏（F）" data-ui="ui.full">全屏</button>
+  </footer>
+
+  <div id="toast" hidden></div>
+</div>
+
+<script src="js/motion.js"></script>
+<script src="js/data.js"></script>
+<script src="js/analysis.js"></script>
+<script src="js/i18n/zh.js"></script>
+<script src="js/i18n/en.js"></script>
+<script src="js/i18n/ja.js"></script>
+<script src="js/i18n/ko.js"></script>
+<script src="js/i18n/fr.js"></script>
+<script src="js/i18n/de.js"></script>
+<script src="js/i18n/ru.js"></script>
+<script src="js/i18n/es.js"></script>
+<script src="js/i18n/lzh.js"></script>
+<script src="js/i18n/idm.js"></script>
+<script src="js/core.js"></script>
+<script src="js/steps.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
