@@ -177,6 +177,16 @@
     if (!pill) { pill = M.h('div', { class: 'pill' }); container.prepend(pill); }
     const cr = container.getBoundingClientRect(), tr = t.getBoundingClientRect();
     const x = tr.left - cr.left, w = tr.width, y = tr.top - cr.top;
+    /* 视图还藏着的时候量不到宽度，隔一帧再量，别把胶囊定格成 0 宽（那就是"点了变白"的元凶） */
+    if (!w) {
+      const tries = container.__capTry || 0;
+      if (tries < 4) {
+        container.__capTry = tries + 1;
+        requestAnimationFrame(() => M.capsule(container, idx, animated));
+      }
+      return;
+    }
+    container.__capTry = 0;
     if (container.classList.contains('tabs')) { pill.style.top = y + 'px'; pill.style.height = tr.height + 'px'; }
     const prevX = pill.dataset.x, prevW = pill.dataset.w;
     pill.dataset.x = x; pill.dataset.w = w;

@@ -106,14 +106,13 @@
       const v1 = V(1, 3);
       v1.append(M.h('div', { class: 'duo' }, wfTxt, wf.box));
 
-      /* 3–4 区间图：最高 / 平均 / 最低 */
-      const rg = CH.range(st.subject, key => { st.subject = key; window.APP.rerender(); });
-      ctx.range = rg;
-      const rgTxt = M.h('div', { class: 'txt' },
+      /* 3–4 雷达图：七科一张图，三条线比形状 */
+      const rd = CH.radar(); ctx.radar = rd;
+      const rdTxt = M.h('div', { class: 'txt' },
         (() => { const v = V(3, 4); v.append(L(st, 's15.l1', 3), L(st, 's15.l2', 3, 'small')); return v; })(),
         (() => { const v = V(4, 5); v.append(L(st, 's16.l1', 4), L(st, 's16.l2', 4)); return v; })());
       const v3 = V(3, 5);
-      v3.append(M.h('div', { class: 'duo' }, rgTxt, rg.box));
+      v3.append(M.h('div', { class: 'duo' }, rdTxt, rd.box));
 
       /* 5 分数档构成 */
       const stk = CH.stack(); ctx.stack = stk;
@@ -127,38 +126,24 @@
       v6.append(M.h('div', { class: 'duo' },
         M.h('div', { class: 'txt' }, L(st, 's18.l1', 6), L(st, 's18.l2', 6, 'small')), pf.box));
 
-      /* 7 级名次地图 */
-      const rk = CH.rankTable(); ctx.rank = rk;
-      const v7 = V(7, 8);
-      v7.append(M.h('div', { class: 'duo' },
-        M.h('div', { class: 'txt' }, L(st, 's19.l1', 7), L(st, 's19.l2', 7)), rk.box));
-
-      /* 8 分差从月考到期中 */
-      const db = CH.dumbbell(); ctx.dumb = db;
-      const v8 = V(8, 9);
-      v8.append(M.h('div', { class: 'duo' },
-        M.h('div', { class: 'txt' }, L(st, 's20.l1', 8), L(st, 's20.l2', 8)), db.box));
-
-      /* 9 弱点清单 */
-      const list = M.h('div', { class: 'checklist' }, ['s21.i1', 's21.i2', 's21.i3', 's21.i4', 's21.i5'].map(k => M.h('div', { class: 'chk frag', 'data-f': 9 },
+      /* 7 弱点清单 */
+      const list = M.h('div', { class: 'checklist' }, ['s21.i1', 's21.i2', 's21.i3', 's21.i4', 's21.i5'].map(k => M.h('div', { class: 'chk frag', 'data-f': 7 },
         M.s('svg', { class: 'ck', viewBox: '0 0 40 40' }, M.s('circle', { class: 'ckc', cx: 20, cy: 20, r: 17 }), M.s('path', { class: 'ckp', d: 'M11 21 L18 28 L29 13' })),
         M.h('span', { class: 'chkt' }, C.T(k, st)))));
-      const v9 = V(9);
-      v9.append(M.h('div', { class: 'wrap' }, M.h('div', { class: 'duo' },
-        M.h('div', { class: 'txt' }, L(st, 's21.l1', 9), L(st, 's21.l2', 9, 'small')), list)));
-      root.append(VIEWS(v0, v1, v3, v5, v6, v7, v8, v9));
+      const v7 = V(7);
+      v7.append(M.h('div', { class: 'wrap' }, M.h('div', { class: 'duo' },
+        M.h('div', { class: 'txt' }, L(st, 's21.l1', 7), L(st, 's21.l2', 7, 'small')), list)));
+      root.append(VIEWS(v0, v1, v3, v5, v6, v7));
       ctx.checks = list;
     },
     anims: {
       1: (r, ctx) => ctx.wf.grow(),
       2: (r, ctx) => ctx.wf.focus(),
-      3: (r, ctx) => { ctx.range.place(); ctx.range.expand(); },
-      4: (r, ctx) => ctx.range.labels(),
+      3: (r, ctx) => ctx.radar.draw(),
+      4: (r, ctx) => ctx.radar.notes(),
       5: (r, ctx) => ctx.stack.grow(),
       6: (r, ctx) => ctx.prof.draw(),
-      7: (r, ctx) => ctx.rank.reveal(),
-      8: (r, ctx) => ctx.dumb.show(),
-      9: (r, ctx) => {
+      7: (r, ctx) => {
         r.querySelectorAll('.chk').forEach((el, i) => {
           const c = el.querySelector('.ckc'), p = el.querySelector('.ckp');
           c.style.opacity = '0'; p.style.opacity = '0';
@@ -185,21 +170,23 @@
       const big = M.h('div', { class: 'catchbig frag', 'data-f': 1 });
       const note = M.h('p', { class: 'catchcap small frag', 'data-f': 1 });
       const btns = [];
-      const paint = key => {
+      const cta = M.h('div', { class: 'tabs', 'data-no-advance': '' });
+      const paint = (key, slide) => {
         const v = A.catchUp(key), win = v >= 0;
         cap.textContent = C.T('s23.cap', { subject: key });
         big.textContent = (win ? '+' : '−') + C.num(Math.abs(v), 2);
         big.className = 'catchbig frag on ' + (win ? 'win' : 'lose');
         note.textContent = C.t(win ? 's23.win' : 's23.lose');
         btns.forEach(b => b.classList.toggle('on', b.dataset.k === key));
+        /* 胶囊要跟着走：只改 .on 会让选中项变成"白字压在浅色底上"，看不见 */
+        M.capsule(cta, btns.findIndex(b => b.dataset.k === key), !!slide);
       };
-      const cta = M.h('div', { class: 'tabs', 'data-no-advance': '' });
       A.subjects.forEach(sb => {
         const b = M.h('button', { class: 'tab', type: 'button', dataset: { k: sb.key } }, C.t('subj.' + sb.key));
         b.addEventListener('click', ev => {
           ev.stopPropagation();
           if (sb.key === st.subject) return;
-          st.subject = sb.key; paint(sb.key);
+          st.subject = sb.key; paint(sb.key, true);
           M.pop(big, { duration: 420, base: '' });
         });
         btns.push(b); cta.append(b);
@@ -208,7 +195,7 @@
       v1.append(M.h('div', { class: 'duo' },
         M.h('div', { class: 'txt' }, L(st, 's23.l1', 1), L(st, 's23.l2', 1, 'small'), cta),
         M.h('div', { class: 'catchbox' }, cap, big, note)));
-      ctx.catchPaint = () => { M.capsule(cta, A.subjects.findIndex(s => s.key === st.subject), false); paint(st.subject); };
+      ctx.catchPaint = () => paint(st.subject, false);
 
       /* 2 七科都追平之后的总额 */
       const cb = CH.catchBars(); ctx.cb = cb;
@@ -222,7 +209,8 @@
       root.append(VIEWS(v0, v1, v2, v3));
     },
     anims: {
-      1: () => {},
+      /* 这一屏真正露出来之后再量一次胶囊：建场时视图还是 display:none，量出来是 0 宽 */
+      1: (r, ctx) => { if (ctx.catchPaint) ctx.catchPaint(); },
       2: (r, ctx) => ctx.cb.grow(),
       3: (r, ctx) => runCounter(r.querySelector('.counterwrap[data-f="3"]'), 200),
     },

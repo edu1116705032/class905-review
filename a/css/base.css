@@ -161,7 +161,7 @@ html[data-theme="pop"] .egg { border-radius: 14px; }
   transition: color var(--d1);
 }
 .tabs .tab.on { color: var(--pill-fg); font-weight: 700; }
-.tabs .pill { position: absolute; top: .25rem; height: calc(100% - .5rem); background: var(--pill); border-radius: 999px; z-index: 0; }
+.tabs .pill { position: absolute; left: 0; top: .25rem; height: calc(100% - .5rem); background: var(--pill); border-radius: 999px; z-index: 0; }
 
 /* legend */
 .legend { display: flex; gap: 1.4rem; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin-top: .6rem; }

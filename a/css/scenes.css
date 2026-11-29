@@ -12,6 +12,15 @@
 .chart .avglbl { font-size: 24px; font-weight: 700; }
 .chart .ptlbl { font-size: 19px; font-weight: 700; }
 
+/* radar: 七科一张图，三条线比形状 */
+.chartbox.radar { max-width: 42rem; }
+.chart .rlbl { font-size: 21px; font-weight: 700; }
+.chart .rpoly { fill: none; stroke-width: 3.2; stroke-linejoin: round; }
+.chart .rareafill { opacity: .13; }
+.chart .rdot { stroke: var(--bg); stroke-width: 2.5; }
+.chart .gapseg { stroke: var(--up); stroke-width: 4.5; stroke-linecap: round; }
+.chart .gaplbl { font-size: 17px; font-weight: 700; fill: var(--up); }
+
 /* stacked tier bars */
 .chart .sname { font-size: 20px; font-weight: 700; }
 .chart .stag { font-size: 14px; font-weight: 700; opacity: .75; }

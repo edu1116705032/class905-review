@@ -64,7 +64,7 @@
   #gate h1{margin:0;font-size:clamp(1.1rem,4.6vw,1.6rem);letter-spacing:.02em;}
   #gate h1 b{color:var(--accent);}
   #gate p{margin:0;color:var(--muted);font-size:clamp(.74rem,3.1vw,.95rem);}
-  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-top:.2rem;}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-top:.2rem;}
   .cards button{position:relative;display:flex;flex-direction:column;gap:.3rem;text-align:left;
     background:var(--card);border:1px solid var(--line);border-radius:16px;color:var(--fg);
     padding:.85rem .9rem;font:inherit;cursor:pointer;overflow:hidden;
@@ -114,6 +114,7 @@
     <button data-k="a"><span class="n">1</span>针对七班</button>
     <button data-k="b"><span class="n">2</span>905 期中</button>
     <button data-k="c"><span class="n">3</span>学情 PPT</button>
+    <button data-k="d"><span class="n">4</span>考情修订</button>
   </nav>
   <button id="fs" title="全屏横屏">全屏</button>
 </header>
@@ -125,7 +126,7 @@
 
 <div id="gate">
   <h1><b>905</b> · 五班 期中复盘</h1>
-  <p>点一个进去看，进去以后随时用顶部三个按钮切换。</p>
+  <p>点一个进去看，进去以后随时用顶部四个按钮切换。</p>
   <div class="cards">
     <button data-k="a">
       <span class="no">01</span>
@@ -141,6 +142,11 @@
       <span class="no">03</span>
       <span class="t">学情复盘 PPT</span>
       <span class="s">39 页 · 原版排版</span>
+    </button>
+    <button data-k="d">
+      <span class="no">04</span>
+      <span class="t">针对七班 · 考情修订</span>
+      <span class="s">39 屏 · 新增中考风向</span>
     </button>
   </div>
   <div class="tip">建议横屏观看 · 点右下角“全屏”可以锁横屏</div>
@@ -161,8 +167,8 @@
 
 <script>
 (function () {
-  var SRC = { a: 'a/index.html', b: 'b/index.html', c: 'c/index.html' };
-  var NAME = { a: '针对七班', b: '905 期中', c: '学情 PPT' };
+  var SRC = { a: 'a/index.html', b: 'b/index.html', c: 'c/index.html', d: 'd/index.html' };
+  var NAME = { a: '针对七班', b: '905 期中', c: '学情 PPT', d: '考情修订' };
   var frame = document.getElementById('frame');
   var wrap = document.getElementById('wrap');
   var stage = document.getElementById('stage');
@@ -238,6 +244,7 @@
     if (e.key === '1') setTab('a');
     if (e.key === '2') setTab('b');
     if (e.key === '3') setTab('c');
+    if (e.key === '4') setTab('d');
     if (e.key === 'Escape') openGate();
   });
 

@@ -135,6 +135,84 @@
   };
 
   /* ---------- range: 一个班一条「分数框」，圆点就是平均分 ---------- */
+  /* ---------- radar: 七科得分率，五班 / 七班 / 全级 三条线 ---------- */
+  CH.radar = function () {
+    const n = A.subjects.length, W = 640, H = 580;
+    const cx = W / 2, cy = 292, R = 232;
+    const ang = i => (Math.PI * 2 * i) / n - Math.PI / 2;
+    const pt = (i, k) => [cx + Math.cos(ang(i)) * R * k, cy + Math.sin(ang(i)) * R * k];
+    const s = svg(W, H);
+
+    /* 网格：四圈 + 七根轴 */
+    [.25, .5, .75, 1].forEach(k => s.append(M.s('polygon', {
+      class: 'gridline', fill: 'none',
+      points: A.subjects.map((_, i) => pt(i, k).join(',')).join(' '),
+    })));
+    A.subjects.forEach((_, i) => {
+      const e = pt(i, 1);
+      s.append(M.s('line', { class: 'gridline', x1: cx, y1: cy, x2: e[0], y2: e[1] }));
+    });
+
+    /* 科目名：按所在方位决定对齐方式，避免文字压到轴上 */
+    A.subjects.forEach((sb, i) => {
+      const c = Math.cos(ang(i)), [x, y] = pt(i, 1.14);
+      const anchor = Math.abs(c) < .22 ? 'middle' : (c > 0 ? 'start' : 'end');
+      s.append(tx(x, y, C.t('subj.' + sb.key), { class: 'fg rlbl', 'text-anchor': anchor, 'dominant-baseline': 'middle' }));
+    });
+
+    const series = [
+      { k: 'rateG', cls: 'gradeS', fcls: 'gradeF', dash: true },
+      { k: 'rate7', cls: 'c7s', fcls: 'c7f' },
+      { k: 'rate5', cls: 'c5s', fcls: 'c5f' },
+    ];
+    const made = series.map(se => {
+      const pts = A.subjects.map((sb, i) => pt(i, sb[se.k]).join(',')).join(' ');
+      const g = M.s('g');
+      const area = M.s('polygon', { class: 'rareafill ' + se.fcls, points: pts, style: 'opacity:0' });
+      const poly = M.s('polygon', { class: 'rpoly ' + se.cls, points: pts, fill: 'none' });
+      if (se.dash) poly.setAttribute('stroke-dasharray', '9 8');
+      g.append(area, poly);
+      const dots = A.subjects.map((sb, i) => {
+        const [x, y] = pt(i, sb[se.k]);
+        return M.s('circle', { class: 'rdot ' + se.fcls, cx: x, cy: y, r: se.dash ? 5 : 6.5, style: 'opacity:0' });
+      });
+      dots.forEach(d => g.append(d));
+      s.append(g);
+      return { area, poly, dots, se };
+    });
+
+    /* 第四条：落后科目的那一段"缝" */
+    const gaps = M.s('g', { style: 'opacity:0' });
+    A.subjects.forEach((sb, i) => {
+      if (!(sb.rate5 < sb.rate7)) return;
+      const [x1, y1] = pt(i, sb.rate5), [x2, y2] = pt(i, sb.rate7);
+      gaps.append(M.s('line', { class: 'gapseg', x1, y1, x2, y2 }));
+      const mx = (x1 + x2) / 2 + Math.cos(ang(i) + Math.PI / 2) * 16;
+      const my = (y1 + y2) / 2 + Math.sin(ang(i) + Math.PI / 2) * 16;
+      gaps.append(tx(mx, my, sign(sb.diff), { class: 'gaplbl', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }));
+    });
+    s.append(gaps);
+
+    const legend = M.h('div', { class: 'legend' },
+      M.h('span', {}, M.h('i', { class: 'lc5' }), C.t('ui.c5')),
+      M.h('span', {}, M.h('i', { class: 'lc7' }), C.t('ui.c7')),
+      M.h('span', {}, M.h('i', { class: 'ldash' }), C.t('ui.grade')));
+
+    const box = M.h('div', { class: 'chartbox radar frag', 'data-f': 3 }, s, legend);
+    return {
+      box,
+      draw: () => made.forEach((m, k) => {
+        const d = 120 + (2 - k) * 380;
+        M.draw(m.poly, { duration: 900, delay: d });
+        M.animate(m.area, [{ opacity: 0 }, { opacity: .13 }], { duration: 600, delay: d + 320 });
+        m.dots.forEach((c, i) => M.animate(c, popKf, { duration: 320, delay: d + 520 + i * 45, easing: M.ease.spring }));
+      }),
+      notes: () => {
+        M.animate(gaps, [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 60 });
+      },
+    };
+  };
+
   CH.range = function (subjectKey, onTab) {
     const cur = A.subjects.find(x => x.key === subjectKey) || A.worst;
     const W = 960, H = 396, L = 152, R = 80, T = 100, B = 56;
