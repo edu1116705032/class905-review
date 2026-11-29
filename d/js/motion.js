@@ -93,6 +93,28 @@
     ], { duration: o.duration || 500, delay: o.delay || 0, easing: M.ease.spring, done: o.done });
   };
 
+  /* 卡片按压微倾：按哪边哪边沉，最多 8°，松手 400ms 弹回 */
+  M.tilt = function (el, max) {
+    const m = max == null ? 8 : max;
+    let on = false;
+    el.addEventListener('pointermove', ev => {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const dx = (ev.clientX - r.left) / r.width - .5;
+      const dy = (ev.clientY - r.top) / r.height - .5;
+      on = true;
+      el.style.transition = 'transform .12s linear';
+      el.style.transform = 'perspective(900px) rotateX(' + (-dy * m).toFixed(2) + 'deg) rotateY(' + (dx * m).toFixed(2) + 'deg) scale(.97)';
+    });
+    el.addEventListener('pointerleave', () => {
+      if (!on) return;
+      on = false;
+      el.style.transition = 'transform .4s ' + M.ease.spring;
+      el.style.transform = '';
+      setTimeout(() => { el.style.transition = ''; }, 430);
+    });
+  };
+
   /* line drawing */
   M.draw = function (el, o) {
     o = o || {};

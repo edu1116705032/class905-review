@@ -239,25 +239,112 @@
       const v1 = V(1, 2);
       v1.append(WRAP(L(st, 'wind.l1', 1), tbl));
 
-      /* 2 三个共同转向 */
-      const cards = M.h('div', { class: 'grid3 wcards' }, [1, 2, 3].map(i => M.h('div', { class: 'card metric frag spring', 'data-f': 2 },
+      /* 2 数学：一张卷子的构成 */
+      const bar = M.h('div', { class: 'mbar' },
+        M.h('i', { class: 's1', style: 'width:25%' }, '30'),
+        M.h('i', { class: 's2', style: 'width:12.5%' }, '15'),
+        M.h('i', { class: 's3', style: 'width:62.5%' }, '75'));
+      const leg = M.h('div', { class: 'mlegend' },
+        M.h('span', {}, M.h('i', { class: 's1' }), C.t('wind.m1a')),
+        M.h('span', {}, M.h('i', { class: 's2' }), C.t('wind.m1b')),
+        M.h('span', {}, M.h('i', { class: 's3' }), C.t('wind.m1c')));
+      const diff = M.h('div', {},
+        M.h('div', { class: 'barlbl sec' }, C.t('wind.m1y')),
+        M.h('div', { class: 'grid3 wdiff' }, [['60', 'wind.m1d'], ['35', 'wind.m1e'], ['25', 'wind.m1f']].map(x =>
+          M.h('div', {}, M.h('div', { class: 'wv mono' }, M.h('span', { class: 'wvn' }, x[0]), M.h('span', { class: 'wunit' }, C.t('wind.unit'))), M.h('div', { class: 'wk' }, C.t(x[1]))))));
+      const v2 = V(2, 3);
+      v2.append(M.h('div', { class: 'wrap' }, M.h('div', { class: 'duo' },
+        M.h('div', { class: 'txt' }, L(st, 'wind.m1l1', 2), L(st, 'wind.m1l2', 2, 'small'),
+          M.h('p', { class: 'wmini' }, C.t('wind.m1note'))),
+        M.h('div', {}, M.h('div', { class: 'barlbl' }, C.t('wind.m1x')), bar, leg, diff))));
+
+      /* 3 数学：三种题型三种拿分动作 */
+      const act = M.h('div', { class: 'wlist' }, [1, 2, 3].map(i => M.h('div', { class: 'wl wl2 frag', 'data-f': 3 },
+        M.h('b', {}, C.t('wind.t' + i + 'a')),
+        M.h('span', {}, C.t('wind.t' + i + 'b')))));
+      const v3 = V(3, 4);
+      v3.append(M.h('div', { class: 'wrap' }, M.h('div', { class: 'duo' },
+        M.h('div', { class: 'txt' }, L(st, 'wind.t0l1', 3), L(st, 'wind.t0l2', 3, 'small'),
+          M.h('p', { class: 'wmini' }, C.t('wind.t0note'))),
+        act)));
+
+      /* 4 英语：三个转向 */
+      const et = M.h('div', { class: 'wtable' },
+        M.h('div', { class: 'wrow whead w3col' },
+          M.h('span', {}, C.t('wind.th4')),
+          M.h('span', {}, C.t('wind.th5')),
+          M.h('span', {}, C.t('wind.th6'))));
+      [1, 2, 3].forEach(i => et.append(M.h('div', { class: 'wrow w3col frag', 'data-f': 4 },
+        M.h('span', { class: 'wname' }, C.t('wind.e' + i + 'a')),
+        M.h('span', { class: 'wnum' }, C.t('wind.e' + i + 'b')),
+        M.h('span', { class: 'wchg' }, C.t('wind.e' + i + 'c')))));
+      const v4 = V(4, 5);
+      v4.append(M.h('div', { class: 'wrap' }, M.h('div', { class: 'duo' },
+        M.h('div', { class: 'txt' }, L(st, 'wind.e0l1', 4), L(st, 'wind.e0l2', 4, 'small'),
+          M.h('p', { class: 'wmini' }, C.t('wind.e4note'))),
+        et)));
+
+      /* 5 语文：20 题怎么分 */
+      const yw = M.h('div', { class: 'grid3' }, [1, 2, 3].map(i => M.h('div', { class: 'card wbox frag spring', 'data-f': 5 },
+        M.h('b', {}, C.t('wind.y' + i + 'a')),
+        M.h('p', { class: 'wcd' }, C.t('wind.y' + i + 'b')))));
+      const v5 = V(5, 6);
+      v5.append(M.h('div', { class: 'wrap' }, L(st, 'wind.y0l1', 5), yw, L(st, 'wind.y0l2', 5, 'small')));
+
+      /* 6 物理 & 化学 */
+      const lh = M.h('div', { class: 'grid2' },
+        M.h('div', { class: 'card wbox frag', 'data-f': 6 },
+          M.h('b', {}, C.t('wind.l1a')), M.h('p', { class: 'wcd' }, C.t('wind.l1b'))),
+        M.h('div', { class: 'card wbox frag', 'data-f': 6 },
+          M.h('b', {}, C.t('wind.l2a')), M.h('p', { class: 'wcd' }, C.t('wind.l2b'))));
+      const v6 = V(6, 7);
+      v6.append(M.h('div', { class: 'wrap' }, L(st, 'wind.l0l1', 6), lh, L(st, 'wind.l0l2', 6, 'small')));
+
+      /* 7 道法 & 历史 */
+      const dh = M.h('div', { class: 'grid2' },
+        M.h('div', { class: 'card wbox frag', 'data-f': 7 },
+          M.h('b', {}, C.t('wind.d1a')), M.h('p', { class: 'wcd' }, C.t('wind.d1b'))),
+        M.h('div', { class: 'card wbox frag', 'data-f': 7 },
+          M.h('b', {}, C.t('wind.d2a')), M.h('p', { class: 'wcd' }, C.t('wind.d2b'))));
+      const v7 = V(7, 8);
+      v7.append(M.h('div', { class: 'wrap' }, L(st, 'wind.d0l1', 7), dh, L(st, 'wind.d0l2', 7, 'small')));
+
+      /* 8 三个共同转向 */
+      const cards = M.h('div', { class: 'grid3 wcards' }, [1, 2, 3].map(i => M.h('div', { class: 'card metric frag spring', 'data-f': 8 },
         M.h('div', { class: 'wct' }, M.h('em', { class: 'wn' }, C.num(i) + ' · '), C.t('wind.c' + i + '.t')),
         M.h('div', { class: 'wcd' }, C.t('wind.c' + i + '.b')))));
-      const v2 = V(2, 3);
-      v2.append(WRAP(L(st, 'wind.l2', 2), cards));
+      const v8 = V(8, 9);
+      v8.append(WRAP(L(st, 'wind.l2', 8), cards));
 
-      /* 3 三条主线 */
-      const v3 = V(3);
-      v3.append(WRAP(L(st, 'wind.l3', 3),
-        M.h('div', { class: 'wlines' }, [1, 2, 3].map(i => M.h('div', { class: 'wline frag', 'data-f': 3 },
+      /* 9 三条主线 */
+      const v9 = V(9);
+      v9.append(WRAP(L(st, 'wind.l3', 9),
+        M.h('div', { class: 'wlines' }, [1, 2, 3].map(i => M.h('div', { class: 'wline frag', 'data-f': 9 },
           M.h('b', {}, C.t('wind.m' + i + '.t')), M.h('span', {}, C.t('wind.m' + i + '.b'))))),
-        L(st, 'wind.l4', 3, 'small')));
-      root.append(VIEWS(v0, v1, v2, v3));
+        L(st, 'wind.l4', 9, 'small')));
+      root.querySelectorAll('.wbox, .wcards .card').forEach(el => M.tilt(el, 7));
+      root.append(VIEWS(v0, v1, v2, v3, v4, v5, v6, v7, v8, v9));
     },
     anims: {
-      1: (r) => r.querySelectorAll('.wtable .wrow:not(.whead)').forEach((row, i) => M.in(row, { delay: i * 90, dy: 12 })),
-      2: (r) => r.querySelectorAll('.wcards .card').forEach((c, i) => M.in(c, { delay: i * 140, dy: 18, spring: true })),
-      3: (r) => r.querySelectorAll('.wline').forEach((c, i) => M.in(c, { delay: i * 120, dy: 14 })),
+      1: (r) => r.querySelectorAll('.wtable .wrow:not(.whead)').forEach((row, i) => M.in(row, { delay: i * 30, dy: 10, spring: true })),
+      2: (r) => {
+        r.querySelectorAll('.mbar i').forEach((el, i) => {
+          const w = el.style.width; el.style.width = '0';
+          M.animate(el, [{ width: '0' }, { width: w }], { duration: 620, delay: 100 + i * 90, easing: M.ease.spring });
+        });
+        r.querySelectorAll('.mlegend span').forEach((s, i) => M.in(s, { delay: 360 + i * 30, dy: 8 }));
+        r.querySelectorAll('.wdiff .wvn').forEach((el, i) => {
+          const to = parseInt(el.textContent, 10) || 0;
+          M.count(el, to, { duration: 820, delay: 520 + i * 90 });
+        });
+      },
+      3: (r) => r.querySelectorAll('.wlist .wl').forEach((el, i) => M.in(el, { delay: i * 30, dy: 10, spring: true })),
+      4: (r) => r.querySelectorAll('.wtable .wrow:not(.whead)').forEach((row, i) => M.in(row, { delay: i * 30, dy: 10, spring: true })),
+      5: (r) => r.querySelectorAll('.wbox').forEach((c, i) => M.in(c, { delay: i * 90, dy: 16, spring: true })),
+      6: (r) => r.querySelectorAll('.wbox').forEach((c, i) => M.in(c, { delay: i * 90, dy: 16, spring: true })),
+      7: (r) => r.querySelectorAll('.wbox').forEach((c, i) => M.in(c, { delay: i * 90, dy: 16, spring: true })),
+      8: (r) => r.querySelectorAll('.wcards .card').forEach((c, i) => M.in(c, { delay: i * 90, dy: 16, spring: true })),
+      9: (r) => r.querySelectorAll('.wline').forEach((c, i) => M.in(c, { delay: i * 90, dy: 14, spring: true })),
     },
   };
 

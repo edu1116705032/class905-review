@@ -233,3 +233,49 @@ blockquote.quote { font-size: clamp(1.5rem, 3.4vw, 3.4rem); line-height: 1.45; f
   .wlines { grid-template-columns: 1fr; }
 }
 .wct .wn { font-style: normal; color: var(--accent); margin-right: .1rem; }
+
+/* 风向 · 数学分值条 */
+.mbar { display: flex; height: 3.4rem; border-radius: 14px; overflow: hidden; margin: .4rem 0 .9rem; }
+.mbar i { display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 800; color: #fff; font-size: 1rem; letter-spacing: .02em; }
+.mbar .s1 { background: var(--c7); } .mbar .s2 { background: var(--down); } .mbar .s3 { background: var(--accent); }
+.mlegend { display: flex; gap: 1.3rem; flex-wrap: wrap; font-size: .86rem; color: var(--muted); }
+.mlegend i { display: inline-block; width: .7rem; height: .7rem; border-radius: 3px; margin-right: .4rem; vertical-align: -1px; }
+.mlegend .s1 { background: var(--c7); } .mlegend .s2 { background: var(--down); } .mlegend .s3 { background: var(--accent); }
+.wmini { margin-top: 1rem; font-size: .85rem; color: var(--muted); line-height: 1.65; }
+
+/* 风向 · 情境题清单 */
+.wlist { display: flex; flex-direction: column; gap: .5rem; }
+.wl {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: baseline;
+  padding: .62rem .95rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+}
+.wl b { font-weight: 600; font-size: .96rem; }
+.wl span { color: var(--muted); font-size: .86rem; white-space: nowrap; }
+
+/* 风向 · 两栏资料卡 */
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.wbox { padding: 1.15rem 1.35rem; display: flex; flex-direction: column; gap: .55rem; }
+.wbox b { font-size: 1.05rem; line-height: 1.35; }
+
+/* 风向 · 三列小表 */
+.wrow.w3col { grid-template-columns: 6.5rem 9rem minmax(0, 1fr); }
+
+@media (max-width: 760px) {
+  .grid2 { grid-template-columns: 1fr; }
+  .wrow.w3col { grid-template-columns: 4.6rem minmax(0, 1fr); }
+  .wrow.w3col .wnum { display: none; }
+  .wl { grid-template-columns: 1fr; gap: .2rem; }
+  .wl span { white-space: normal; }
+}
+
+.barlbl { font-size: .78rem; letter-spacing: .1em; color: var(--muted); margin: .2rem 0 .45rem; }
+.barlbl.sec { margin-top: 1.9rem; }
+.wunit { font-size: .85rem; font-weight: 600; color: var(--muted); margin-left: .2rem; }
+.wdiff { gap: .6rem; }
+.wv { font-size: 1.9rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.wk { font-size: .82rem; color: var(--muted); margin-top: .2rem; }
+
+/* 风向 · 两列动作行（题型 + 动作说明） */
+.wl.wl2 { grid-template-columns: 7rem minmax(0, 1fr); align-items: start; }
+.wl.wl2 b { font-size: .95rem; color: var(--accent); }
+.wl.wl2 span { white-space: normal; line-height: 1.62; }

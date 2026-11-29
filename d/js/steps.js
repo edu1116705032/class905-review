@@ -1,7 +1,7 @@
-/* 39 steps = 9 scenes. Each step: scene, fragment index, and the presenter's own note (Chinese only). */
+/* 45 steps = 9 scenes. Each step: scene, fragment index, and the presenter's own note (Chinese only). */
 window.SCENE_ORDER = ['cover', 'prologue', 'chase', 'anatomy', 'wind', 'everyone', 'training', 'goal', 'ending'];
 /* planned minute at which each scene starts (40-minute lesson) */
-window.SCENE_START = { cover: 0, prologue: 1, chase: 4, anatomy: 10, wind: 17, everyone: 22, training: 27, goal: 34, ending: 37 };
+window.SCENE_START = { cover: 0, prologue: 1, chase: 4, anatomy: 10, wind: 17, everyone: 24, training: 29, goal: 36, ending: 39 };
 
 window.STEPS = [
   { s: 'cover', f: 0, n: '开场。三行标题念完，停一拍，等副标题出来。' },
@@ -27,10 +27,16 @@ window.STEPS = [
   { s: 'anatomy', f: 6, n: '七科连成线，指英语和数学那两段凹下去的地方。' },
   { s: 'anatomy', f: 7, n: '五条弱点逐条打勾，最后念《岳阳楼记》那句。' },
 
-  { s: 'wind', f: 0, n: '第四幕：从我们的分数，转到考场的规则。语气放慢，让大家把注意力收回来。' },
-  { s: 'wind', f: 1, n: '七科卷面表。挑两三个变化说，别一条条念完；数学的解答题占 62.5% 值得点一下。' },
-  { s: 'wind', f: 2, n: '三个共同转向。这一页是全场的分水岭：我们前面讲的都是分数，这里讲分数怎么被考出来。' },
-  { s: 'wind', f: 3, n: '三条主线收束，直接引出下一幕的训练方案。末尾那句"基础决定下限"要念清楚。' },
+  { s: 'wind', f: 0, n: '第四幕开场。从我们的分数，转到考场的规则。语气放慢，让大家把注意力收回来。' },
+  { s: 'wind', f: 1, n: '七科卷面表。别一条条念完，挑三科的「变化」讲，其余让大家自己扫。' },
+  { s: 'wind', f: 2, n: '数学分值条。指出解答题占 62.5%——这一条直接决定我们复习的优先级。' },
+  { s: 'wind', f: 3, n: '三种题型的拿分动作。重点落在最后一句「千万不要空题」——这是今天最容易立刻执行的一条。' },
+  { s: 'wind', f: 4, n: '英语三个转向。重点讲完形：从「找原词」变成「读逻辑」，这是最容易掉分的地方。' },
+  { s: 'wind', f: 5, n: '语文三部分。作文的转向要讲透——「命题作文」那种准备方式已经不灵了。' },
+  { s: 'wind', f: 6, n: '理化：45 分在实验与计算，两道大题专考实验。丢分点是「写不全」和「跳步」。' },
+  { s: 'wind', f: 7, n: '道法历史：60 分在选择题上，这是最容易拿满的部分，值得单独强调一次。' },
+  { s: 'wind', f: 8, n: '三个共同转向。全场分水岭：前面讲分数，这里讲分数怎么被考出来。' },
+  { s: 'wind', f: 9, n: '三条主线收束，直接引出下一幕的训练方案。末尾那句「基础决定下限」要念清楚。' },
   { s: 'everyone', f: 0, n: '第五幕：差距平摊到每人身上很小。' },
   { s: 'everyone', f: 1, n: '互动页。请一位同学上来点科目，只追平那一科，看总分差怎么翻。' },
   { s: 'everyone', f: 2, n: '七根柱子只有数学是正的——想反超，先追数学，这一句要重。' },
