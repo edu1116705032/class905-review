@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>东莞高中 · 分数线推算工具（组件预览）</title>
+<style>
+  :root{
+    --bg:#08090b; --bg2:#0e1014; --card:#14171d; --card2:#1b1f27;
+    --text:#f4f6f9; --muted:#8f96a0; --dim:#5a616b;
+    --a1:#6b8cff; --a2:#ffb347; --a3:#46e0c0;
+    --line:rgba(255,255,255,.1); --line2:rgba(255,255,255,.22);
+    --ease-out:cubic-bezier(.16,1,.3,1);
+    --font:-apple-system,"Segoe UI","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--text);font-family:var(--font);
+    padding:clamp(20px,4vw,56px);min-height:100vh;
+    background-image:radial-gradient(circle at 12% -10%,rgba(107,140,255,.10),transparent 45%),
+                     radial-gradient(circle at 88% 8%,rgba(70,224,192,.07),transparent 42%);
+  }
+  .tip{max-width:1080px;margin:0 auto 26px;font-size:12px;color:var(--dim);line-height:1.8;
+       border-left:2px solid var(--line2);padding-left:12px}
+  .tip b{color:var(--muted);font-weight:500}
+  .navrow{max-width:1080px;margin:0 auto 18px;display:flex;gap:8px;flex-wrap:wrap}
+  .navrow a{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;
+       border:1px solid var(--line2);color:var(--text);text-decoration:none;font-size:12.5px;
+       transition:border-color .2s,color .2s,background .2s}
+  .navrow a:hover{border-color:var(--a1);color:var(--a1);background:var(--card2)}
+</style>
+</head>
+<body>
+
+<div class="navrow">
+  <a href="index.html">← 返回复盘</a>
+  <a href="schools.html">东莞 62 所普高 ↗</a>
+</div>
+
+<div class="tip">
+  <b>组件预览</b> — 这一页只是用来验证工具本身。把它嵌进你的页面时，只需
+  <code>&lt;div id="dg-calc"&gt;&lt;/div&gt;</code> + 两个 script + 一行 <code>DGCalc.mount('#dg-calc')</code>。
+  分数随便填几个试试，右侧会实时重排。
+</div>
+
+<div id="dg-calc"></div>
+
+<script src="assets/schools/schools.data.js"></script>
+<script src="assets/schools/calc.js"></script>
+<script>
+  DGCalc.mount('#dg-calc');
+  // 演示：预填一份中上水平的成绩，打开就能看到效果
+  var demo = { chinese: 95, math: 88, english: 92, physics: 76, chemistry: 81, politics: 84, history: 78, pe: 36 };
+  document.querySelectorAll('.dgc-sub input').forEach(function (inp, i) {
+    var keys = ['chinese','math','english','physics','chemistry','politics','history','pe'];
+    inp.value = demo[keys[i]];
+    inp.dispatchEvent(new Event('input'));
+  });
+</script>
+</body>
+</html>
