@@ -160,10 +160,10 @@
     <button data-k="e">
       <span class="no">05</span>
       <span class="t">东莞高中</span>
-      <span class="s">62 所 · 分数线 · 算分</span>
+      <span class="s">竖屏 · 62 所 · 算分</span>
     </button>
   </div>
-  <div class="tip">建议横屏观看 · 点右下角“全屏”可以锁横屏</div>
+  <div class="tip">①②③④ 是横屏演示，建议横过来看；⑤ 东莞高中是竖屏长页面，竖着滑就行</div>
 </div>
 
 <div id="rotate">
@@ -181,7 +181,7 @@
 
 <script>
 (function () {
-  var SRC = { a: 'a/index.html', b: 'b/index.html', c: 'c/index.html', d: 'd/index.html', e: 'e.html' };
+  var SRC = { a: 'a/index.html', b: 'b/index.html', c: 'c/index.html', d: 'd/index.html', e: 'b/schools.html' };
   var NAME = { a: '针对七班', b: '905 期中', c: '学情 PPT', d: '考情修订', e: '东莞高中' };
   var FULL = { e: true };   /* e 是整页长文档：不套 16:9，铺满、可横可竖 */
   var frame = document.getElementById('frame');
@@ -195,8 +195,6 @@
   function setTab(k, push) {
     if (!SRC[k]) k = 'a';
     if (k === cur) {
-      /* 再点一次当前页签：整页文档回到它的入口页 */
-      if (k === 'e') { loader.style.display = 'grid'; frame.classList.remove('ready'); frame.src = SRC.e; }
       hideGate(); return;
     }
     cur = k;
@@ -243,17 +241,24 @@
   }
 
   /* 横屏 + 全屏（必须在用户手势里调用） */
-  function landscape() {
+  function fullscreen() {
     var el = document.documentElement;
     try { if (!document.fullscreenElement) { var p = el.requestFullscreen && el.requestFullscreen(); if (p && p.catch) p.catch(function(){}); } } catch (e) {}
+  }
+  function lockLandscape() {
     try { if (screen.orientation && screen.orientation.lock) { var q = screen.orientation.lock('landscape'); if (q && q.catch) q.catch(function(){}); } } catch (e) {}
+  }
+  /* 演示页（16:9）需要横屏；东莞高中是长文档，竖屏才是它的原生排版，绝不能转屏 */
+  function enter(k) {
+    fullscreen();
+    if (!FULL[k]) lockLandscape();
   }
 
   gate.addEventListener('click', function (ev) {
     var b = ev.target.closest('button[data-k]');
     if (!b) return;
     setTab(b.dataset.k);
-    landscape();
+    enter(b.dataset.k);
   });
   tabs.forEach(function (b) {
     b.addEventListener('click', function () { setTab(b.dataset.k); });
@@ -262,7 +267,7 @@
     if (document.fullscreenElement) {
       try { screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {}
       document.exitFullscreen && document.exitFullscreen();
-    } else landscape();
+    } else enter(cur || 'a');
   });
 
   /* 键盘（电脑上预览也顺手） */
