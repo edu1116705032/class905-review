@@ -64,7 +64,7 @@
   #gate h1{margin:0;font-size:clamp(1.1rem,4.6vw,1.6rem);letter-spacing:.02em;}
   #gate h1 b{color:var(--accent);}
   #gate p{margin:0;color:var(--muted);font-size:clamp(.74rem,3.1vw,.95rem);}
-  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-top:.2rem;}
+  .cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.55rem;margin-top:.2rem;}
   .cards button{position:relative;display:flex;flex-direction:column;gap:.3rem;text-align:left;
     background:var(--card);border:1px solid var(--line);border-radius:16px;color:var(--fg);
     padding:.85rem .9rem;font:inherit;cursor:pointer;overflow:hidden;
@@ -79,6 +79,10 @@
   #gate .tip{color:var(--muted);font-size:.68rem;opacity:.75;}
 
   /* ---------- 竖屏提示 ---------- */
+  /* 整页长文档（东莞高中）不套 16:9，铺满即可 */
+  #wrap.full{left:0;top:0;width:100%;height:100%;margin:0;transform:none;}
+  #wrap.full #frame{width:100%;height:100%;}
+  body.fullmode #rotate{display:none!important;}
   #rotate{position:fixed;inset:0;z-index:30;display:none;place-items:center;
     background:#0b1020;text-align:center;padding:2rem;}
   #rotate .in{display:grid;gap:.9rem;justify-items:center;}
@@ -99,6 +103,10 @@
     #bar .brand{display:none;}
     #tabs button{font-size:.72rem;}
   }
+  @media (max-width:470px){
+    #tabs button{font-size:.64rem;padding:.3rem .18rem;}
+    #tabs button .n{display:none;}
+  }
   @media (max-width:520px) and (orientation:portrait){
     .cards{grid-template-columns:1fr;}
     .cards button{flex-direction:row;align-items:center;gap:.7rem;padding:.7rem .9rem;}
@@ -115,6 +123,7 @@
     <button data-k="b"><span class="n">2</span>905 期中</button>
     <button data-k="c"><span class="n">3</span>学情 PPT</button>
     <button data-k="d"><span class="n">4</span>考情修订</button>
+    <button data-k="e"><span class="n">5</span>东莞高中</button>
   </nav>
   <button id="fs" title="全屏横屏">全屏</button>
 </header>
@@ -126,7 +135,7 @@
 
 <div id="gate">
   <h1><b>905</b> · 五班 期中复盘</h1>
-  <p>点一个进去看，进去以后随时用顶部四个按钮切换。</p>
+  <p>点一个进去看，进去以后随时用顶部五个按钮切换。</p>
   <div class="cards">
     <button data-k="a">
       <span class="no">01</span>
@@ -148,6 +157,11 @@
       <span class="t">针对七班 · 考情修订</span>
       <span class="s">39 屏 · 新增中考风向</span>
     </button>
+    <button data-k="e">
+      <span class="no">05</span>
+      <span class="t">东莞高中</span>
+      <span class="s">62 所 · 分数线 · 算分</span>
+    </button>
   </div>
   <div class="tip">建议横屏观看 · 点右下角“全屏”可以锁横屏</div>
 </div>
@@ -167,8 +181,9 @@
 
 <script>
 (function () {
-  var SRC = { a: 'a/index.html', b: 'b/index.html', c: 'c/index.html', d: 'd/index.html' };
-  var NAME = { a: '针对七班', b: '905 期中', c: '学情 PPT', d: '考情修订' };
+  var SRC = { a: 'a/index.html', b: 'b/index.html', c: 'c/index.html', d: 'd/index.html', e: 'e.html' };
+  var NAME = { a: '针对七班', b: '905 期中', c: '学情 PPT', d: '考情修订', e: '东莞高中' };
+  var FULL = { e: true };   /* e 是整页长文档：不套 16:9，铺满、可横可竖 */
   var frame = document.getElementById('frame');
   var wrap = document.getElementById('wrap');
   var stage = document.getElementById('stage');
@@ -179,14 +194,24 @@
 
   function setTab(k, push) {
     if (!SRC[k]) k = 'a';
-    if (k === cur) { hideGate(); return; }
+    if (k === cur) {
+      /* 再点一次当前页签：整页文档回到它的入口页 */
+      if (k === 'e') { loader.style.display = 'grid'; frame.classList.remove('ready'); frame.src = SRC.e; }
+      hideGate(); return;
+    }
     cur = k;
     tabs.forEach(function (b) { b.classList.toggle('on', b.dataset.k === k); });
     if (push !== false) history.replaceState(null, '', '#' + k);
     document.title = NAME[k] + ' · 905 期中复盘';
+    var full = !!FULL[k];
+    wrap.classList.toggle('full', full);
+    document.body.classList.toggle('fullmode', full);
+    /* 整页模式必须清掉上一页留下的内联缩放，否则 CSS 会被行内样式压住 */
+    wrap.style.transform = full ? 'none' : '';
     frame.classList.remove('ready');
     loader.style.display = 'grid';
     frame.src = SRC[k];
+    if (!full) fit();
     hideGate();
   }
 
@@ -198,6 +223,7 @@
 
   /* 1280x720 画布等比缩放到可用区域，左右/上下留黑边 */
   function fit() {
+    if (wrap.classList.contains('full')) { wrap.style.transform = 'none'; return; }
     var r = stage.getBoundingClientRect();
     if (!r.width || !r.height) return;
     var s = Math.min(r.width / 1280, r.height / 720);
@@ -245,6 +271,7 @@
     if (e.key === '2') setTab('b');
     if (e.key === '3') setTab('c');
     if (e.key === '4') setTab('d');
+    if (e.key === '5') setTab('e');
     if (e.key === 'Escape') openGate();
   });
 

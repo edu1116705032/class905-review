@@ -26,15 +26,19 @@
   /* 按 2025/2026 东莞中考方案：语数英 360 + 道物化历 400 + 体育 40 = 800
      官方同分排位文本里「组合1（语数英）」「组合2（道物化历）」的最大值可反推。
      如 2027 方案有变，改这里即可，其余逻辑自动适配。 */
+  /* 2027 起东莞中考：8 科计分，卷面 800 折算为 680。
+     权重见东莞市教育局《深化高中阶段学校考试招生制度改革的实施意见》：
+       语数英 120×1 · 物理 100×0.8 · 化学/道法/历史/体育 100×0.6
+     体育 100×0.6 = 60，与「学校已折好 60 分」一致。 */
   var SUBJECTS = [
-    { id: 'chinese', name: '语文', full: 120 },
-    { id: 'math', name: '数学', full: 120 },
-    { id: 'english', name: '英语', full: 120 },
-    { id: 'physics', name: '物理', full: 100 },
-    { id: 'chemistry', name: '化学', full: 100 },
-    { id: 'politics', name: '道法', full: 100 },
-    { id: 'history', name: '历史', full: 100 },
-    { id: 'pe', name: '体育', full: 40 }
+    { id: 'chinese', name: '语文', full: 120, w: 1 },
+    { id: 'math', name: '数学', full: 120, w: 1 },
+    { id: 'english', name: '英语', full: 120, w: 1 },
+    { id: 'physics', name: '物理', full: 100, w: 0.8 },
+    { id: 'chemistry', name: '化学', full: 100, w: 0.6 },
+    { id: 'politics', name: '道法', full: 100, w: 0.6 },
+    { id: 'history', name: '历史', full: 100, w: 0.6 },
+    { id: 'pe', name: '体育', full: 100, w: 0.6, pe: true }
   ];
 
   var CSS = ''
@@ -108,6 +112,22 @@
     + '.dgc-sub-note{font-size:10.5px;color:var(--dim,#5a616b);margin-top:3px;letter-spacing:.2px}'
     + '.dgc-scopenote{font-size:11px;color:var(--mu);margin:2px 0 8px;letter-spacing:.2px}'
     + '.dgc-scopenote b{color:var(--tx);font-weight:500}'
+    + '.dgc-detailbtn{margin-top:12px;width:100%;background:var(--bg2);border:1px solid var(--ln);'
+    + 'color:var(--tx);font:inherit;font-size:12px;padding:10px;border-radius:10px;cursor:pointer;'
+    + 'transition:background .2s,border-color .2s,color .2s}'
+    + '.dgc-detailbtn:hover{border-color:var(--line2,rgba(255,255,255,.22));color:var(--c3)}'
+    + '.dgc-score b.bump{animation:dgcBump .34s cubic-bezier(.34,1.56,.64,1)}'
+    + '@keyframes dgcBump{0%{transform:scale(1)}38%{transform:scale(1.07)}100%{transform:scale(1)}}'
+    + '.dgc-detail.on{animation:dgcIn .32s cubic-bezier(.16,1,.3,1)}'
+    + '.dgc-detail{display:none;margin-top:10px;padding:4px 2px 0}'
+    + '.dgc-detail.on{display:block}'
+    + '.dgc-drow{display:grid;grid-template-columns:1fr auto 60px;gap:8px;align-items:center;'
+    + 'font-size:12px;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.06)}'
+    + '.dgc-drow:last-child{border-bottom:0}'
+    + '.dgc-drow span{color:var(--tx)}'
+    + '.dgc-drow i{font-style:normal;color:var(--mu);font-size:11px;font-variant-numeric:tabular-nums}'
+    + '.dgc-drow b{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}'
+    + '.dgc-drow.tot span,.dgc-drow.tot b{color:var(--c3)}'
     + '.dgc-more{font-size:12px;color:var(--mu);text-align:center;padding:11px;margin-top:4px;'
     + 'border:1px dashed var(--ln);border-radius:10px;cursor:pointer;transition:color .2s,border-color .2s}'
     + '.dgc-more:hover{color:var(--tx);border-color:var(--line2,rgba(255,255,255,.22))}'
@@ -117,7 +137,8 @@
     + 'background:var(--bg2);color:var(--dim,#5a616b)}'
     + '@media(prefers-reduced-motion:reduce){.dgc *{animation-duration:.01ms!important;transition-duration:.01ms!important}}';
 
-  var state = { hukou: 'hz', minban: 'zf', scope: 'all', trend: 0.5, scores: {}, showAll: false };
+  var state = { hukou: 'hz', minban: 'zf', scope: 'all', trend: 0.5, scores: {}, showAll: false,
+                rule: 'B', peMode: '60', showDetail: false };
 
   function el(tag, cls, html) {
     var e = document.createElement(tag);
@@ -132,14 +153,35 @@
     return Math.min(n, max);
   }
 
-  /* 你的总分率 */
-  function rate() {
-    var got = 0, full = 0;
+  /* 两版折分规则
+     A：所有分数加起来 × 0.85（粗暴等比，800→680）
+     B：按 2027 官方权重逐科折算后相加（语数英×1、物理×0.8、化/道/历/体×0.6）
+     体育：peMode='60' 表示学校已折好，直接填 60 分制；='100' 则填卷面分由工具折。 */
+  function peValue() {
+    var raw = state.scores.pe || 0;
+    return state.peMode === '60' ? Math.min(raw, 60) : Math.min(raw, 100);
+  }
+
+  function converted() {
+    var total = 0, detail = [];
     SUBJECTS.forEach(function (s) {
-      got += Math.min(state.scores[s.id] || 0, s.full);
-      full += s.full;
+      var isPe = !!s.pe;
+      var cap = isPe && state.peMode === '60' ? 60 : s.full;
+      var raw = Math.min(state.scores[s.id] || 0, cap);
+      var val;
+      if (state.rule === 'A') {
+        // 等比 0.85：体育若填的是已折好的 60 分制，先还原成 100 卷面再折
+        var base = isPe && state.peMode === '60' ? raw / 0.6 : raw;
+        val = base * 0.85;
+      } else if (isPe) {
+        val = state.peMode === '60' ? raw : raw * 0.6;
+      } else {
+        val = raw * s.w;
+      }
+      total += val;
+      detail.push({ name: s.name, raw: raw, val: val, cap: cap, w: s.w });
     });
-    return full ? got / full : 0;
+    return { total: total, detail: detail };
   }
 
   /* 某校在所选赛道上的线 */
@@ -182,7 +224,7 @@
 
     var head = el('div', 'dgc-head');
     head.innerHTML = '<div><h3>这些分，能对上哪所高中</h3>'
-      + '<p>按得分率换算，比「直接减分」可靠；但仍是估算，不是录取承诺。</p></div>';
+      + '<p>2027 东莞新中考总分 680：可切「按官方权重」或「全部 ×0.85」两种折分算法。结果仍是估算，不是录取承诺。</p></div>';
     var segH = el('div', 'dgc-seg');
     [['hz', '本市户籍'], ['sq', '随迁子女']].forEach(function (p) {
       var b = el('button', null, p[1]);
@@ -232,18 +274,61 @@
     rowScope.appendChild(segS);
     left.appendChild(rowScope);
 
+    /* ---- 折分规则：两版 ---- */
+    var rowRule = el('div', 'dgc-row');
+    rowRule.innerHTML = '<div><div class="dgc-lab">折分规则</div>'
+      + '<div class="dgc-sub-note">2027 中考总分 680，两种算法都给</div></div>';
+    var segR = el('div', 'dgc-seg');
+    [['B', '按 2027 权重'], ['A', '全部 ×0.85']].forEach(function (p) {
+      var b = el('button', null, p[1]);
+      b.type = 'button';
+      b.dataset.r = p[0];
+      b.setAttribute('aria-pressed', p[0] === state.rule);
+      b.onclick = function () { state.rule = p[0]; sync(); };
+      segR.appendChild(b);
+    });
+    segR.appendChild(el('i', 'ink'));
+    rowRule.appendChild(segR);
+    left.appendChild(rowRule);
+
+    /* ---- 体育怎么填 ---- */
+    var rowPe = el('div', 'dgc-row');
+    rowPe.innerHTML = '<div><div class="dgc-lab">体育成绩</div>'
+      + '<div class="dgc-sub-note">学校已按 100×0.6 折成 60 分的，直接填 60 分制</div></div>';
+    var segPe = el('div', 'dgc-seg');
+    [['60', '已折好（60）'], ['100', '卷面（100）']].forEach(function (p) {
+      var b = el('button', null, p[1]);
+      b.type = 'button';
+      b.dataset.p = p[0];
+      b.setAttribute('aria-pressed', p[0] === state.peMode);
+      b.onclick = function () {
+        state.peMode = p[0];
+        var pe = parseFloat(state.scores.pe || 0);
+        var cap = p[0] === '60' ? 60 : 100;
+        if (pe > cap) { state.scores.pe = cap; inputs.pe.value = cap; }
+        sync();
+      };
+      segPe.appendChild(b);
+    });
+    segPe.appendChild(el('i', 'ink'));
+    rowPe.appendChild(segPe);
+    left.appendChild(rowPe);
+
     var subs = el('div', 'dgc-subs');
     var inputs = {};
     SUBJECTS.forEach(function (s) {
       var d = el('div', 'dgc-sub');
-      d.innerHTML = '<label>' + s.name + ' <b>/' + s.full + '</b></label>';
+      var isPe = !!s.pe;
+      var cap = isPe && state.peMode === '60' ? 60 : s.full;
+      d.innerHTML = '<label>' + s.name + ' <b class="cap-' + s.id + '">/' + cap + '</b></label>';
       var inp = document.createElement('input');
       inp.type = 'number';
-      inp.min = 0; inp.max = s.full; inp.step = 0.5;
+      inp.min = 0; inp.max = cap; inp.step = 0.5;
       inp.placeholder = '—';
       inp.inputMode = 'decimal';
+      if (isPe) inp.value = state.scores.pe || '';
       inp.oninput = function () {
-        state.scores[s.id] = parseNum(inp.value, s.full);
+        state.scores[s.id] = parseNum(inp.value, cap);
         sync();
       };
       d.appendChild(inp);
@@ -253,22 +338,33 @@
     left.appendChild(subs);
 
     var metaRow = el('div', 'dgc-meta');
-    metaRow.innerHTML = '<span>满分合计 ' + SUBJECTS.reduce(function (a, s) { return a + s.full; }, 0)
-      + '（按 2026 方案，仅用于算得分率）</span><span>可直接填这次期中，也可填预估</span>';
+    metaRow.innerHTML = '<span>卷面合计 800 → 折算 680</span>'
+      + '<span>可填这次期中，也可填预估</span>';
     left.appendChild(metaRow);
 
+    var detBtn = el('button', 'dgc-detailbtn', '查看每科折算明细 ▾');
+    detBtn.type = 'button';
+    detBtn.onclick = function () {
+      state.showDetail = !state.showDetail;
+      sync();
+    };
+    left.appendChild(detBtn);
+    var detBox = el('div', 'dgc-detail');
+    left.appendChild(detBox);
+
     var hint = el('div', 'dgc-fine');
-    hint.innerHTML = '留空按 0 计。2027 年东莞新中考总分由 800 改为 680（生物、地理不再计入总分），'
-      + '所以分数线已统一折算到 680 分制再比。公式：Δ = 得分率 × 680 − 折算线，'
-      + '折算线 = (2026线 + (2026−2025)×0.5) × 680/800。各科满分仍按 2026 方案填，仅用于算得分率。';
+    hint.innerHTML = '留空按 0 计。<b>规则 A</b>：所有分数相加 × 0.85（800→680 的等比粗算）。'
+      + '<b>规则 B</b>：按东莞市教育局 2027 新中考权重逐科折算——语数英 ×1、物理 ×0.8、'
+      + '化学/道法/历史/体育 ×0.6，四舍五入取整，合计 680。'
+      + '体育若学校已折好 60 分，切到「已折好」直接填，规则 B 下不再重复折算。';
     left.appendChild(hint);
 
     /* ---- 结果 ---- */
     var right = el('div', 'dgc-card dgc-out');
     var scoreBox = el('div', 'dgc-score');
-    scoreBox.innerHTML = '<b id="dgcV">0</b><span>分 / ' + EXAM + '（2027 口径推算）</span>';
+    scoreBox.innerHTML = '<b id="dgcV">0</b><span>分 / ' + EXAM + '（2027 折算）</span>';
     right.appendChild(scoreBox);
-    var rateBox = el('div', 'dgc-rate', '得分率 0.0%');
+    var rateBox = el('div', 'dgc-rate', '折分方式同上 · 还没填分');
     right.appendChild(rateBox);
     var bar = el('div', 'dgc-bar');
     bar.innerHTML = '<i style="width:0%"></i>';
@@ -306,19 +402,61 @@
         seg.querySelectorAll('button').forEach(function (b) {
           var on = (b.dataset.v && b.dataset.v === state.hukou)
             || (b.dataset.m && b.dataset.m === state.minban)
-            || (b.dataset.s && b.dataset.s === state.scope);
+            || (b.dataset.s && b.dataset.s === state.scope)
+            || (b.dataset.r && b.dataset.r === state.rule)
+            || (b.dataset.p && b.dataset.p === state.peMode);
           b.setAttribute('aria-pressed', !!on);
         });
         ink(seg);
       });
 
-      var R = rate();
-      var est = Math.round(R * EXAM);
+      var CV = converted();
+      var est = Math.round(CV.total);
       var v = root.querySelector('#dgcV');
-      if (v) v.textContent = est;
-      rateBox.textContent = '得分率 ' + (R * 100).toFixed(1) + '%'
-        + (R > 0 ? ' · 折算 2027 口径 ' + est + ' 分' : ' · 还没填分');
-      bar.firstChild.style.width = Math.min(100, R * 100) + '%';
+      if (v) {
+        if (v.textContent !== String(est)) {
+          v.textContent = est;
+          v.classList.remove('bump');
+          void v.offsetWidth;
+          v.classList.add('bump');
+        }
+      }
+      var ruleTxt = state.rule === 'A' ? '规则 A · 全部 ×0.85' : '规则 B · 2027 官方权重';
+      rateBox.textContent = ruleTxt + (CV.total > 0 ? ' · 折算后 ' + est + ' / ' + EXAM : ' · 还没填分');
+      bar.firstChild.style.width = Math.min(100, (CV.total / EXAM) * 100) + '%';
+
+      // 体育满分标记随模式切换
+      var capPe = root.querySelector('.cap-pe');
+      if (capPe) capPe.textContent = '/' + (state.peMode === '60' ? 60 : 100);
+      var peInput = inputs.pe;
+      if (peInput) { peInput.max = state.peMode === '60' ? 60 : 100; }
+
+      // 每科折算明细
+      if (detBtn && detBox) {
+        detBtn.textContent = (state.showDetail ? '收起明细 ▴' : '查看每科折算明细 ▾');
+        detBox.className = 'dgc-detail' + (state.showDetail ? ' on' : '');
+        if (state.showDetail) {
+          detBox.innerHTML = CV.detail.map(function (d) {
+            var isPe = d.name === '体育';
+            var coef, expr;
+            if (state.rule === 'A') {
+              coef = 0.85;
+              expr = (isPe && state.peMode === '60')
+                ? d.raw + ' → 卷面 ' + Math.round(d.raw / 0.6) + ' × 0.85'
+                : d.raw + ' × 0.85';
+            } else if (isPe && state.peMode === '60') {
+              coef = 1;
+              expr = d.raw + '（已折好，不再乘）';
+            } else {
+              coef = d.w;
+              expr = d.raw + ' × ' + d.w;
+            }
+            return '<div class="dgc-drow"><span>' + d.name + '</span>'
+              + '<i>' + expr + '</i>'
+              + '<b>' + (Math.round(d.val * 10) / 10) + '</b></div>';
+          }).join('') + '<div class="dgc-drow tot"><span>合计</span><i></i><b>' + est + '</b></div>';
+        }
+      }
 
       var rows = [];
       SCHOOLS.forEach(function (s) {
@@ -326,7 +464,7 @@
         if (state.scope === 'pri' && s.type !== '民办') return;
         var p = predict(s);
         if (!p) return;
-        var d = R * EXAM - p.l27;
+        var d = est - p.l27;
         rows.push({ s: s, p: p, d: d, g: grade(d) });
       });
       rows.sort(function (a, b) {
@@ -337,6 +475,14 @@
         if (a.g.k === 'x') return a.p.l27 - b.p.l27;
         return b.p.l27 - a.p.l27;
       });
+
+      if (!CV.total) {
+        sum.innerHTML = '<div><em>可冲</em><b>—</b></div><div><em>稳妥</em><b>—</b></div>'
+          + '<div><em>保底</em><b>—</b></div><div><em>较难</em><b>—</b></div>';
+        scopeNote.textContent = '填上分数后，这里会显示各档多少所';
+        list.innerHTML = '<div class="dgc-empty">填上分数，这里会按冲刺 / 稳妥 / 保底排出来</div>';
+        return;
+      }
 
       var cnt = { b: 0, w: 0, c: 0, x: 0 };
       rows.forEach(function (r) { cnt[r.g.k]++; });
@@ -349,10 +495,6 @@
         + '<div><em>保底</em><b>' + cnt.b + ' 所</b></div>'
         + '<div><em>较难</em><b>' + cnt.x + ' 所</b></div>';
 
-      if (!R) {
-        list.innerHTML = '<div class="dgc-empty">填上分数，这里会按冲刺 / 稳妥 / 保底排出来</div>';
-        return;
-      }
       list.innerHTML = '';
       var trackTxt = state.hukou === 'hz' ? '户籍生' : '随迁子女';
       var mbTxt = state.minban === 'gf' ? '公费生' : '自费生';
@@ -409,7 +551,7 @@
     mount: mount,
     subjects: SUBJECTS,
     predict: predict,
-    rate: rate,
+    converted: converted,
     state: state
   };
 })();
